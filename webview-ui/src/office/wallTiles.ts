@@ -120,9 +120,13 @@ export function getWallInstances(
       if (tileMap[r][c] !== TileType.WALL) continue;
       const colorIdx = r * layoutCols + c;
       const wallColor = tileColors?.[colorIdx];
-      const wallInfo = wallColor
-        ? getColorizedWallSprite(c, r, tileMap, wallColor)
-        : getWallSprite(c, r, tileMap);
+      // A wall tile may name its own pre-coloured wall set (e.g. the IT office's
+      // tech panels); those are drawn as-is instead of colorized
+      const wallSet = wallColor?.wallSet ?? 0;
+      const wallInfo =
+        wallColor && wallSet === 0
+          ? getColorizedWallSprite(c, r, tileMap, wallColor)
+          : getWallSprite(c, r, tileMap, wallSet);
       if (!wallInfo) continue;
       instances.push({
         sprite: wallInfo.sprite,

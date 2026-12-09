@@ -1,0 +1,32 @@
+{
+  "id": "PATCH_PANEL",
+  "name": "Network Patch Panel",
+  "category": "wall",
+  "type": "group",
+  "groupType": "animation",
+  "canPlaceOnWalls": true,
+  "canPlaceOnSurfaces": false,
+  "backgroundTiles": 0,
+  "members": [
+    {
+      "type": "asset",
+      "id": "PATCH_PANEL",
+      "file": "PATCH_PANEL.png",
+      "width": 32,
+      "height": 32,
+      "footprintW": 2,
+      "footprintH": 2,
+      "frame": 0
+    },
+    {
+      "type": "asset",
+      "id": "PATCH_PANEL_2",
+      "file": "PATCH_PANEL_2.png",
+      "width": 32,
+      "height": 32,
+      "footprintW": 2,
+      "footprintH": 2,
+      "frame": 1
+    }
+  ]
+}

@@ -8,6 +8,8 @@ export interface ColorValue {
   b: number;
   /** Contrast -100 to 100 */
   c: number;
+  /** Walls only: index of a pre-coloured wall set (walls/wall_N.png) drawn without colorize */
+  wallSet?: number;
   /** When true, use Photoshop-style Colorize (grayscale → fixed HSL). Default: adjust mode. */
   colorize?: boolean;
 }

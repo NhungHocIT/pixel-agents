@@ -1,0 +1,52 @@
+{
+  "id": "COOLING_UNIT",
+  "name": "Precision Cooling",
+  "category": "electronics",
+  "type": "group",
+  "groupType": "animation",
+  "canPlaceOnWalls": false,
+  "canPlaceOnSurfaces": false,
+  "backgroundTiles": 1,
+  "members": [
+    {
+      "type": "asset",
+      "id": "COOLING_UNIT",
+      "file": "COOLING_UNIT.png",
+      "width": 32,
+      "height": 48,
+      "footprintW": 2,
+      "footprintH": 3,
+      "frame": 0
+    },
+    {
+      "type": "asset",
+      "id": "COOLING_UNIT_2",
+      "file": "COOLING_UNIT_2.png",
+      "width": 32,
+      "height": 48,
+      "footprintW": 2,
+      "footprintH": 3,
+      "frame": 1
+    },
+    {
+      "type": "asset",
+      "id": "COOLING_UNIT_3",
+      "file": "COOLING_UNIT_3.png",
+      "width": 32,
+      "height": 48,
+      "footprintW": 2,
+      "footprintH": 3,
+      "frame": 2
+    },
+    {
+      "type": "asset",
+      "id": "COOLING_UNIT_4",
+      "file": "COOLING_UNIT_4.png",
+      "width": 32,
+      "height": 48,
+      "footprintW": 2,
+      "footprintH": 3,
+      "frame": 3
+    }
+  ]
+}
