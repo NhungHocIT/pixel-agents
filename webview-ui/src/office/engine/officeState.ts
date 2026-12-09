@@ -1,6 +1,7 @@
 import { pickDiversePalette } from '../../../../core/src/paletteUtils.js';
 import type { MusicScene } from '../../constants.js';
 import {
+  ARCADE_FURNITURE_PREFIX,
   AUTO_ON_FACING_DEPTH,
   AUTO_ON_SIDE_DEPTH,
   BAR_PATRONS_ENABLED,
@@ -529,10 +530,13 @@ export class OfficeState {
     if (!this.userInLeague()) return;
     if (p.isActive || p.seatId) sendPatronToRest(p, PATRON_SEAT_RETRY_SEC);
     p.patronTimer = Math.max(p.patronTimer ?? 0, PATRON_SEAT_RETRY_SEC);
-    if (p.restSpot?.kind === 'game') return;
+    if (p.restSpot?.kind === 'game' && !p.restSpot.arcade) return;
     const holders = [...this.characters.values(), ...this.patrons];
     const holderOf = (s: RestSpot) => holders.find((o) => o.restSpot && sameSpot(o.restSpot, s));
-    const games = this.restSpots.filter((s) => s.kind === 'game' && this.restSpotAllowed(s));
+    // League runs on a PC, never on an arcade cabinet
+    const games = this.restSpots.filter(
+      (s) => s.kind === 'game' && !s.arcade && this.restSpotAllowed(s),
+    );
     const dist = (s: RestSpot) => Math.abs(s.col - p.tileCol) + Math.abs(s.row - p.tileRow);
     const pick =
       games.filter((s) => !holderOf(s)).sort((a, b) => dist(a) - dist(b))[0] ??
@@ -903,6 +907,15 @@ export class OfficeState {
         }
       } else if (item.type === GAMING_CHAIR_FURNITURE_TYPE) {
         this.restSpots.push({ col: item.col, row: item.row, kind: 'game' });
+      } else if (item.type.startsWith(ARCADE_FURNITURE_PREFIX)) {
+        // Arcade cabinets: play standing on the tile in front of the machine
+        const footprintH = getCatalogEntry(item.type)?.footprintH ?? 2;
+        this.restSpots.push({
+          col: item.col,
+          row: item.row + footprintH,
+          kind: 'game',
+          arcade: true,
+        });
       }
     }
     // Drop assignments to spots that no longer exist
@@ -1468,7 +1481,7 @@ export class OfficeState {
     if (ch.state === CharacterState.GAME) return 'game';
     const floor = this.tileMap[ch.tileRow]?.[ch.tileCol];
     const gameRoom = this.restSpots.some(
-      (s) => s.kind === 'game' && this.tileMap[s.row]?.[s.col] === floor,
+      (s) => s.kind === 'game' && !s.arcade && this.tileMap[s.row]?.[s.col] === floor,
     );
     return gameRoom ? 'game' : 'bar';
   }

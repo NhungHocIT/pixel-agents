@@ -79,6 +79,8 @@ export const LIGHT_FADE_SEC = 0.15;
 export const BED_FURNITURE_TYPE = 'BED';
 /** Furniture type idle agents sit at to play games. */
 export const GAMING_CHAIR_FURNITURE_TYPE = 'GAMING_CHAIR';
+/** Arcade cabinets (ARCADE_RED, ARCADE_BLUE, ...): a standing game spot in front of each */
+export const ARCADE_FURNITURE_PREFIX = 'ARCADE_';
 /** Display name per character palette index, in the order of
  *  ~/.pixel-agents/custom-assets/assets/characters/char_N.png. */
 export const CHARACTER_NAMES: readonly string[] = [

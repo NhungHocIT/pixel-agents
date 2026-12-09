@@ -44,6 +44,8 @@ export interface RestSpot {
   kind: 'bed' | 'game';
   /** Beds only: uid of the double bed this half belongs to. */
   bed?: string;
+  /** Game spots in front of an arcade cabinet: played standing, not a PC. */
+  arcade?: boolean;
 }
 export type CharacterState = (typeof CharacterState)[keyof typeof CharacterState];
 

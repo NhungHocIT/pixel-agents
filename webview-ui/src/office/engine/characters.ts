@@ -460,6 +460,7 @@ export function characterDrawOffsetPx(ch: Character): number {
 }
 
 function poseOffsetPx(ch: Character): number {
+  if (ch.state === CharacterState.GAME && ch.restSpot?.arcade) return 0; // stands at the cabinet
   if (ch.state === CharacterState.TYPE || ch.state === CharacterState.GAME) {
     return CHARACTER_SITTING_OFFSET_PX;
   }
