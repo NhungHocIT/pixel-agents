@@ -1,0 +1,52 @@
+{
+  "id": "WALL_DASHBOARD",
+  "name": "Wall Dashboard",
+  "category": "wall",
+  "type": "group",
+  "groupType": "animation",
+  "canPlaceOnWalls": true,
+  "canPlaceOnSurfaces": false,
+  "backgroundTiles": 0,
+  "members": [
+    {
+      "type": "asset",
+      "id": "WALL_DASHBOARD",
+      "file": "WALL_DASHBOARD.png",
+      "width": 64,
+      "height": 32,
+      "footprintW": 4,
+      "footprintH": 2,
+      "frame": 0
+    },
+    {
+      "type": "asset",
+      "id": "WALL_DASHBOARD_2",
+      "file": "WALL_DASHBOARD_2.png",
+      "width": 64,
+      "height": 32,
+      "footprintW": 4,
+      "footprintH": 2,
+      "frame": 1
+    },
+    {
+      "type": "asset",
+      "id": "WALL_DASHBOARD_3",
+      "file": "WALL_DASHBOARD_3.png",
+      "width": 64,
+      "height": 32,
+      "footprintW": 4,
+      "footprintH": 2,
+      "frame": 2
+    },
+    {
+      "type": "asset",
+      "id": "WALL_DASHBOARD_4",
+      "file": "WALL_DASHBOARD_4.png",
+      "width": 64,
+      "height": 32,
+      "footprintW": 4,
+      "footprintH": 2,
+      "frame": 3
+    }
+  ]
+}

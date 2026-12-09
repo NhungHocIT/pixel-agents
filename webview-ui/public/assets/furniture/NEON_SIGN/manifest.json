@@ -1,0 +1,42 @@
+{
+  "id": "NEON_SIGN",
+  "name": "Neon Code Sign",
+  "category": "wall",
+  "type": "group",
+  "groupType": "animation",
+  "canPlaceOnWalls": true,
+  "canPlaceOnSurfaces": false,
+  "backgroundTiles": 0,
+  "members": [
+    {
+      "type": "asset",
+      "id": "NEON_SIGN",
+      "file": "NEON_SIGN.png",
+      "width": 48,
+      "height": 32,
+      "footprintW": 3,
+      "footprintH": 2,
+      "frame": 0
+    },
+    {
+      "type": "asset",
+      "id": "NEON_SIGN_2",
+      "file": "NEON_SIGN_2.png",
+      "width": 48,
+      "height": 32,
+      "footprintW": 3,
+      "footprintH": 2,
+      "frame": 1
+    },
+    {
+      "type": "asset",
+      "id": "NEON_SIGN_3",
+      "file": "NEON_SIGN_3.png",
+      "width": 48,
+      "height": 32,
+      "footprintW": 3,
+      "footprintH": 2,
+      "frame": 2
+    }
+  ]
+}

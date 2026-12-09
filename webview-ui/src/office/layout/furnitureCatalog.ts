@@ -54,6 +54,10 @@ const onToOff = new Map<string, string>(); // on asset → off asset
 // ── Animation groups ────────────────────────────────────────────
 // Maps animation group ID → ordered list of asset IDs by frame index
 const animationGroups = new Map<string, string[]>();
+// Stateless animation groups (always running): first-frame asset ID → frames
+const ambientAnimations = new Map<string, string[]>();
+// Non-first frames of ambient animations (hidden from the editor catalog)
+const ambientFrameIds = new Set<string>();
 
 // Internal catalog (includes all variants for getCatalogEntry lookups)
 let internalCatalog: CatalogEntryWithCategory[] | null = null;
@@ -120,6 +124,8 @@ export function buildDynamicCatalog(assets: LoadedAssetData): boolean {
   offToOn.clear();
   onToOff.clear();
   animationGroups.clear();
+  ambientAnimations.clear();
+  ambientFrameIds.clear();
 
   // Phase 1: Collect orientations per group (only "off" or stateless variants for rotation)
   // For mirrorSide assets with orientation "side", register as both "right" and virtual "left"
@@ -270,6 +276,15 @@ export function buildDynamicCatalog(assets: LoadedAssetData): boolean {
     );
   }
 
+  const statefulGroups = new Set(
+    assets.catalog.filter((a) => a.animationGroup && a.state).map((a) => a.animationGroup!),
+  );
+  for (const [groupId, frames] of animationGroups) {
+    if (statefulGroups.has(groupId) || frames.length < 2) continue;
+    ambientAnimations.set(frames[0], frames);
+    for (const id of frames.slice(1)) ambientFrameIds.add(id);
+  }
+
   // Track "on" variant IDs and animation frame IDs (non-first) to exclude from visible catalog
   const onStateIds = new Set<string>();
   for (const asset of assets.catalog) {
@@ -281,7 +296,7 @@ export function buildDynamicCatalog(assets: LoadedAssetData): boolean {
 
   // Visible catalog: exclude non-front variants and "on" state variants
   const visibleEntries = allEntries.filter(
-    (e) => !nonFrontIds.has(e.type) && !onStateIds.has(e.type),
+    (e) => !nonFrontIds.has(e.type) && !onStateIds.has(e.type) && !ambientFrameIds.has(e.type),
   );
 
   // Strip orientation/state suffix from labels for grouped variants
@@ -373,6 +388,11 @@ export function getOnStateType(currentType: string): string {
 /** Returns true if the given furniture type is part of a rotation group. */
 export function isRotatable(type: string): boolean {
   return rotationGroups.has(type);
+}
+
+/** Frames of an always-running (stateless) animation whose first frame is `type`, or null. */
+export function getAmbientAnimationFrames(type: string): string[] | null {
+  return ambientAnimations.get(type) ?? null;
 }
 
 /** Get ordered animation frame asset IDs for a given type, or null if not animated. */

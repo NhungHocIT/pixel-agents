@@ -60,7 +60,12 @@ import {
   WAITING_BUBBLE_DURATION_SEC,
   WORK_COMPUTER_PREFERENCE,
 } from '../../constants.js';
-import { getAnimationFrames, getCatalogEntry, getOnStateType } from '../layout/furnitureCatalog.js';
+import {
+  getAmbientAnimationFrames,
+  getAnimationFrames,
+  getCatalogEntry,
+  getOnStateType,
+} from '../layout/furnitureCatalog.js';
 import {
   createDefaultLayout,
   getBlockedTiles,
@@ -2225,19 +2230,18 @@ export class OfficeState {
       }
     }
 
-    if (autoOnTiles.size === 0) {
-      this.furniture = [
-        ...layoutToFurnitureInstances(this.layout.furniture),
-        ...this.glassInstances(),
-      ];
-      return;
-    }
-
     // Build modified furniture list with auto-state and animation applied
     const animFrame = Math.floor(this.furnitureAnimTimer / FURNITURE_ANIM_INTERVAL_SEC);
     const modifiedFurniture: PlacedFurniture[] = this.layout.furniture.map((item) => {
       const entry = getCatalogEntry(item.type);
       if (!entry) return item;
+      // Ambient animation (server racks, wall dashboards, neon): always running,
+      // each piece offset by its position so they don't blink in sync
+      const ambient = getAmbientAnimationFrames(item.type);
+      if (ambient) {
+        const idx = (animFrame + item.col * 3 + item.row * 5) % ambient.length;
+        return { ...item, type: ambient[idx] };
+      }
       // Check if any tile of this furniture overlaps an auto-on tile
       for (let dr = 0; dr < entry.footprintH; dr++) {
         for (let dc = 0; dc < entry.footprintW; dc++) {

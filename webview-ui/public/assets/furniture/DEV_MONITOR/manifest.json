@@ -1,0 +1,69 @@
+{
+  "id": "DEV_MONITOR",
+  "name": "Dev Monitor",
+  "category": "electronics",
+  "type": "group",
+  "groupType": "state",
+  "canPlaceOnWalls": false,
+  "canPlaceOnSurfaces": true,
+  "backgroundTiles": 1,
+  "members": [
+    {
+      "type": "group",
+      "groupType": "animation",
+      "state": "on",
+      "members": [
+        {
+          "type": "asset",
+          "id": "DEV_MONITOR_ON_1",
+          "file": "DEV_MONITOR_ON_1.png",
+          "width": 16,
+          "height": 32,
+          "footprintW": 1,
+          "footprintH": 2,
+          "frame": 0
+        },
+        {
+          "type": "asset",
+          "id": "DEV_MONITOR_ON_2",
+          "file": "DEV_MONITOR_ON_2.png",
+          "width": 16,
+          "height": 32,
+          "footprintW": 1,
+          "footprintH": 2,
+          "frame": 1
+        },
+        {
+          "type": "asset",
+          "id": "DEV_MONITOR_ON_3",
+          "file": "DEV_MONITOR_ON_3.png",
+          "width": 16,
+          "height": 32,
+          "footprintW": 1,
+          "footprintH": 2,
+          "frame": 2
+        },
+        {
+          "type": "asset",
+          "id": "DEV_MONITOR_ON_4",
+          "file": "DEV_MONITOR_ON_4.png",
+          "width": 16,
+          "height": 32,
+          "footprintW": 1,
+          "footprintH": 2,
+          "frame": 3
+        }
+      ]
+    },
+    {
+      "type": "asset",
+      "id": "DEV_MONITOR_OFF",
+      "file": "DEV_MONITOR_OFF.png",
+      "width": 16,
+      "height": 32,
+      "footprintW": 1,
+      "footprintH": 2,
+      "state": "off"
+    }
+  ]
+}
