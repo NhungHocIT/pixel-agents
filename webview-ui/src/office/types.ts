@@ -46,6 +46,8 @@ export interface RestSpot {
   bed?: string;
   /** Game spots in front of an arcade cabinet: played standing, not a PC. */
   arcade?: boolean;
+  /** The boss's own gaming PC (BOSS_CHAIR): TNhunn's alone. */
+  boss?: boolean;
 }
 export type CharacterState = (typeof CharacterState)[keyof typeof CharacterState];
 

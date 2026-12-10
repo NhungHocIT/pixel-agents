@@ -42,8 +42,6 @@ export const EXERCISE_HOP_PX = 3;
  *  and the afternoon break. Outside the day everyone is free as before. */
 export const WORK_START_MIN = 8 * 60;
 export const WORK_END_MIN = 18 * 60;
-/** At work, chance someone taking a seat picks a free computer over the sofa. */
-export const WORK_COMPUTER_PREFERENCE = 0.6;
 /** Lunch: everyone heads to the bar to eat for LUNCH_MEAL_MIN, then is free
  *  until LUNCH_END. */
 export const LUNCH_START_MIN = 12 * 60 + 2;
@@ -79,6 +77,14 @@ export const LIGHT_FADE_SEC = 0.15;
 export const BED_FURNITURE_TYPE = 'BED';
 /** Furniture type idle agents sit at to play games. */
 export const GAMING_CHAIR_FURNITURE_TYPE = 'GAMING_CHAIR';
+/** TNhunn's own executive chair: a computer seat (and gaming PC) only the boss uses */
+export const BOSS_CHAIR_FURNITURE_TYPE = 'BOSS_CHAIR';
+/** Chairs at a computer: the agents' work seats (gaming chairs) and the boss's chair */
+export function isComputerChairType(type: string): boolean {
+  return type === GAMING_CHAIR_FURNITURE_TYPE || type === BOSS_CHAIR_FURNITURE_TYPE;
+}
+/** At work a resting patron is back at a computer within this many seconds */
+export const WORK_RETURN_MAX_SEC = 4;
 /** Arcade cabinets (ARCADE_RED, ARCADE_BLUE, ...): a standing game spot in front of each */
 export const ARCADE_FURNITURE_PREFIX = 'ARCADE_';
 /** Display name per character palette index, in the order of

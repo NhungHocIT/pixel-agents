@@ -7,6 +7,7 @@ import {
   BAR_PATRONS_ENABLED,
   BAR_STORY,
   BED_FURNITURE_TYPE,
+  BOSS_CHAIR_FURNITURE_TYPE,
   BYE_LINGER_SEC,
   CHARACTER_HIT_HALF_WIDTH,
   CHARACTER_HIT_HEIGHT,
@@ -23,6 +24,7 @@ import {
   GREETER_TILE_MARGIN,
   INACTIVE_SEAT_TIMER_MIN_SEC,
   INACTIVE_SEAT_TIMER_RANGE_SEC,
+  isComputerChairType,
   LOUNGE_PLATE_GAP_PX,
   LOUNGE_TABLE_FURNITURE_TYPE,
   LOUNGE_TABLE_TOP_PX,
@@ -59,7 +61,7 @@ import {
   WAITER_WORK_FRAME_SEC,
   WAITER_WORK_LINE_SEC,
   WAITING_BUBBLE_DURATION_SEC,
-  WORK_COMPUTER_PREFERENCE,
+  WORK_RETURN_MAX_SEC,
 } from '../../constants.js';
 import {
   getAmbientAnimationFrames,
@@ -262,6 +264,8 @@ export class OfficeState {
   private dayPhase: DayPhase = 'free';
   private lunch: LunchSession | null = null;
   private workSeatUids = new Set<string>();
+  /** Work seats at the boss's desk: TNhunn's alone (see BOSS_CHAIR). */
+  private bossSeatUids = new Set<string>();
   private roomTiles: Array<{ col: number; row: number }> = [];
   /** Day and night (dayNight): how dark it is outside, each tile's room, and
    *  each room's lights. */
@@ -530,14 +534,25 @@ export class OfficeState {
     if (!this.userInLeague()) return;
     if (p.isActive || p.seatId) sendPatronToRest(p, PATRON_SEAT_RETRY_SEC);
     p.patronTimer = Math.max(p.patronTimer ?? 0, PATRON_SEAT_RETRY_SEC);
-    if (p.restSpot?.kind === 'game' && !p.restSpot.arcade) return;
+    if (p.restSpot?.kind === 'game' && !p.restSpot.arcade) {
+      // Move over to the boss's own PC once it is free
+      const own = this.restSpots.find((s) => s.boss);
+      const others = [...this.characters.values(), ...this.patrons].filter((o) => o !== p);
+      if (!own || p.restSpot.boss || others.some((o) => o.restSpot && sameSpot(o.restSpot, own))) {
+        return;
+      }
+      p.restSpot = { ...own };
+      return;
+    }
     const holders = [...this.characters.values(), ...this.patrons];
     const holderOf = (s: RestSpot) => holders.find((o) => o.restSpot && sameSpot(o.restSpot, s));
     // League runs on a PC, never on an arcade cabinet
     const games = this.restSpots.filter(
-      (s) => s.kind === 'game' && !s.arcade && this.restSpotAllowed(s),
+      (s) => s.kind === 'game' && !s.arcade && this.restSpotAllowed(s, p),
     );
-    const dist = (s: RestSpot) => Math.abs(s.col - p.tileCol) + Math.abs(s.row - p.tileRow);
+    // The boss plays at the boss's own desk first
+    const dist = (s: RestSpot) =>
+      (s.boss ? -1000 : 0) + Math.abs(s.col - p.tileCol) + Math.abs(s.row - p.tileRow);
     const pick =
       games.filter((s) => !holderOf(s)).sort((a, b) => dist(a) - dist(b))[0] ??
       games.find((s) => {
@@ -873,7 +888,14 @@ export class OfficeState {
     this.rebuildTableSetting();
     // The agents' computers: gaming chairs (seats too, see layoutToSeats)
     const gamingChairs = new Set(
-      this.layout.furniture.filter((f) => f.type === GAMING_CHAIR_FURNITURE_TYPE).map((f) => f.uid),
+      this.layout.furniture.filter((f) => isComputerChairType(f.type)).map((f) => f.uid),
+    );
+    // The boss's chair is a computer too, but only TNhunn sits there
+    const bossChairs = new Set(
+      this.layout.furniture.filter((f) => f.type === BOSS_CHAIR_FURNITURE_TYPE).map((f) => f.uid),
+    );
+    this.bossSeatUids = new Set(
+      [...this.seats.keys()].filter((uid) => bossChairs.has(uid.split(':')[0])),
     );
     this.workSeatUids = new Set(
       [...this.seats.keys()].filter((uid) => gamingChairs.has(uid.split(':')[0])),
@@ -907,6 +929,8 @@ export class OfficeState {
         }
       } else if (item.type === GAMING_CHAIR_FURNITURE_TYPE) {
         this.restSpots.push({ col: item.col, row: item.row, kind: 'game' });
+      } else if (item.type === BOSS_CHAIR_FURNITURE_TYPE) {
+        this.restSpots.push({ col: item.col, row: item.row, kind: 'game', boss: true });
       } else if (item.type.startsWith(ARCADE_FURNITURE_PREFIX)) {
         // Arcade cabinets: play standing on the tile in front of the machine
         const footprintH = getCatalogEntry(item.type)?.footprintH ?? 2;
@@ -930,7 +954,7 @@ export class OfficeState {
   private updateRestAssignment(ch: Character): void {
     if (ch.isSubagent) return;
     // At work nobody sleeps, and an agent's computer is the agent's
-    if (ch.restSpot && !this.restSpotAllowed(ch.restSpot)) ch.restSpot = null;
+    if (ch.restSpot && !this.restSpotAllowed(ch.restSpot, ch)) ch.restSpot = null;
     if (ch.isActive) {
       const spot = ch.restSpot;
       if (spot && (ch.tileCol !== spot.col || ch.tileRow !== spot.row)) ch.restSpot = null;
@@ -939,13 +963,14 @@ export class OfficeState {
     if (ch.restSpot || this.restSpots.length === 0) return;
     const holders = [...this.characters.values(), ...this.patrons];
     const taken = (s: RestSpot) => holders.some((o) => o.restSpot && sameSpot(o.restSpot, s));
-    let free = this.restSpots.filter((s) => !taken(s) && this.restSpotAllowed(s));
+    let free = this.restSpots.filter((s) => !taken(s) && this.restSpotAllowed(s, ch));
     if (free.length === 0) {
       if (isPatron(ch)) return;
       const bumped = this.patrons.find(
         (p) =>
           p.restSpot &&
-          this.restSpotAllowed(p.restSpot) &&
+          !p.restSpot.boss &&
+          this.restSpotAllowed(p.restSpot, ch) &&
           !(this.isUserAvatar(p) && this.userInLeague()),
       );
       if (!bumped) return;
@@ -993,10 +1018,17 @@ export class OfficeState {
     if (isPatron(ch) && storyTiesOf(characterNameOf(ch)).wanderer) this.getLost(ch);
   }
 
-  /** A rest spot anyone may take now: no bed during work hours, and not a
-   *  computer someone (an agent, or a patron at work) is sitting at. */
-  private restSpotAllowed(s: RestSpot): boolean {
+  /** A rest spot `ch` may take now: the boss's PC is TNhunn's alone; during
+   *  work hours nobody sleeps or plays (everyone works) — except TNhunn while
+   *  the user really is in a League game; and not a computer someone (an
+   *  agent, or a patron at work) is sitting at. */
+  private restSpotAllowed(s: RestSpot, ch: Character): boolean {
+    const boss = this.isUserAvatar(ch);
+    if (s.boss && !boss) return false;
     if (s.kind === 'bed' && this.dayPhase === 'work') return false;
+    if (s.kind === 'game' && this.dayPhase === 'work' && !(boss && this.userInLeague())) {
+      return false;
+    }
     const sitter = new Set(this.patrons.map((o) => o.seatId));
     return ![...this.seats.values()].some(
       (seat) =>
@@ -1008,11 +1040,13 @@ export class OfficeState {
   private freeComputers(p: Character): Seat[] {
     const sitter = new Set(this.patrons.filter((o) => o !== p).map((o) => o.seatId));
     const players = [...this.characters.values(), ...this.patrons].filter((o) => o.restSpot);
+    const boss = this.isUserAvatar(p);
     return [...this.workSeatUids]
       .map((uid) => this.seats.get(uid))
       .filter(
         (s): s is Seat =>
           s !== undefined &&
+          (!this.bossSeatUids.has(s.uid) || boss) &&
           !s.assigned &&
           !sitter.has(s.uid) &&
           !players.some((o) => o.restSpot!.col === s.seatCol && o.restSpot!.row === s.seatRow),
@@ -1025,11 +1059,12 @@ export class OfficeState {
     // At work everyone stays in the game room: a free computer to work at,
     // or the sofa to talk it over
     if (this.dayPhase === 'work') {
+      // Everyone works: a computer whenever one is free — the boss at the boss's desk
       const computers = this.freeComputers(p);
+      const own = computers.find((s) => this.bossSeatUids.has(s.uid));
+      if (own) return own.uid;
+      if (computers.length > 0) return randomOf(computers).uid;
       const sofa = this.freePatronSeats([p]).filter((s) => this.isSofaSeat(s.uid));
-      if (computers.length > 0 && (sofa.length === 0 || Math.random() < WORK_COMPUTER_PREFERENCE)) {
-        return randomOf(computers).uid;
-      }
       return sofa.length > 0 ? randomOf(sofa).uid : null;
     }
     const free = this.freePatronSeats([p]);
@@ -1145,7 +1180,7 @@ export class OfficeState {
     const free = this.dayPhase !== 'work';
     const options: InviteTo[] = [];
     if (free && patrons && this.seatsTogether(a, b, 'beer')) options.push('beer');
-    if (patrons && !a.onSofa && !b.onSofa && this.seatsTogether(a, b, 'sofa')) {
+    if (free && patrons && !a.onSofa && !b.onSofa && this.seatsTogether(a, b, 'sofa')) {
       options.push('sofa');
     }
     if (free && players && this.court() && !this.pickleball) options.push('pickleball');
@@ -1607,6 +1642,7 @@ export class OfficeState {
       const byeSec = this.sayBye(p);
       if (byeSec > 0) p.patronTimer = byeSec;
     }
+    if (this.dayPhase === 'work' && !this.isWaiter(p)) this.keepPatronWorking(p, dt);
     const wasActive = p.isActive;
     tickPatronSchedule(p, dt, () => this.pickPatronSeat(p));
     if (!p.isActive) p.saidBye = false;
@@ -1619,6 +1655,25 @@ export class OfficeState {
         updateCharacter(p, dt, this.wanderTiles(), this.seats, this.tileMap, this.blockedTiles),
       ),
     );
+  }
+
+  /** Work hours: a patron at a computer stays there, one away from it is back
+   *  at a computer within a few seconds (TNhunn too, at the boss's desk). */
+  private keepPatronWorking(p: Character, dt: number): void {
+    const timer = p.patronTimer ?? 0;
+    if (p.isActive && p.seatId && this.workSeatUids.has(p.seatId)) {
+      if (timer <= dt) p.patronTimer = randomBetween(PATRON_DRINK_MIN_SEC, PATRON_DRINK_MAX_SEC);
+    } else if (!p.isActive && !p.restSpot) {
+      p.patronTimer = Math.min(timer, WORK_RETURN_MAX_SEC);
+    }
+  }
+
+  /** Work hours: an idle agent sits on at its computer instead of wandering off. */
+  private keepAgentAtDesk(ch: Character): void {
+    if (this.dayPhase !== 'work' || ch.isActive || ch.restSpot || ch.isSubagent) return;
+    if (!ch.seatId || !this.workSeatUids.has(ch.seatId)) return;
+    if (ch.state === CharacterState.TYPE) ch.seatTimer = Math.max(ch.seatTimer, 1);
+    else if (ch.state === CharacterState.IDLE) ch.wanderCount = ch.wanderLimit;
   }
 
   /** Where idle characters may wander: the game room at work, anywhere otherwise. */
@@ -1734,7 +1789,7 @@ export class OfficeState {
     const electronicsTiles = this.buildElectronicsTileSet();
     const freeSeats: string[] = [];
     for (const [uid, seat] of this.seats) {
-      if (!seat.assigned) freeSeats.push(uid);
+      if (!seat.assigned && !this.bossSeatUids.has(uid)) freeSeats.push(uid);
     }
     if (freeSeats.length === 0) return null;
 
@@ -2708,7 +2763,7 @@ export class OfficeState {
       if (ch.seatId && this.workSeatUids.has(ch.seatId)) continue;
       const free = [...this.workSeatUids]
         .map((uid) => this.seats.get(uid))
-        .filter((s): s is Seat => s !== undefined && !s.assigned);
+        .filter((s): s is Seat => s !== undefined && !s.assigned && !this.bossSeatUids.has(s.uid));
       if (free.length === 0) return;
       const dist = (s: Seat) => Math.abs(s.seatCol - ch.tileCol) + Math.abs(s.seatRow - ch.tileRow);
       const seat = free.reduce((m, s) => (dist(s) < dist(m) ? s : m));
@@ -2770,6 +2825,7 @@ export class OfficeState {
           if (byeSec > 0) ch.seatTimer = Math.max(ch.seatTimer, byeSec);
         }
         this.updateRestAssignment(ch);
+        this.keepAgentAtDesk(ch);
         this.unstack(ch);
 
         // Temporarily unblock own seat (and rest spot) so character can pathfind to it

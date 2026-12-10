@@ -1,5 +1,5 @@
 import type { ColorValue } from '../../components/ui/types.js';
-import { GAMING_CHAIR_FURNITURE_TYPE } from '../../constants.js';
+import { isComputerChairType } from '../../constants.js';
 import { getColorizedSprite } from '../colorize.js';
 import type {
   FurnitureInstance,
@@ -216,7 +216,7 @@ export function layoutToSeats(furniture: PlacedFurniture[]): Map<string, Seat> {
   for (const item of furniture) {
     const entry = getCatalogEntry(item.type);
     // Gaming chairs too: the agents' computers in the game room
-    if (!entry || (entry.category !== 'chairs' && item.type !== GAMING_CHAIR_FURNITURE_TYPE)) {
+    if (!entry || (entry.category !== 'chairs' && !isComputerChairType(item.type))) {
       continue;
     }
 
