@@ -402,9 +402,12 @@ export function updateCharacter(
     }
 
     case CharacterState.GAME: {
-      if (ch.frameTimer >= TYPE_FRAME_DURATION_SEC) {
-        ch.frameTimer -= TYPE_FRAME_DURATION_SEC;
-        ch.frame = (ch.frame + 1) % 2;
+      // Running on the treadmill steps at walking pace; everything else at typing pace
+      const frameSec =
+        ch.restSpot?.activity === 'run' ? WALK_FRAME_DURATION_SEC : TYPE_FRAME_DURATION_SEC;
+      if (ch.frameTimer >= frameSec) {
+        ch.frameTimer -= frameSec;
+        ch.frame = (ch.frame + 1) % 4;
       }
       if (ch.isActive || !ch.restSpot) {
         ch.state = CharacterState.IDLE;
@@ -460,7 +463,16 @@ export function characterDrawOffsetPx(ch: Character): number {
 }
 
 function poseOffsetPx(ch: Character): number {
-  if (ch.state === CharacterState.GAME && ch.restSpot?.arcade) return 0; // stands at the cabinet
+  if (ch.state === CharacterState.GAME && ch.restSpot?.arcade) {
+    switch (ch.restSpot.activity) {
+      case 'console':
+        return CHARACTER_SITTING_OFFSET_PX; // on a gamer seat facing the big screen
+      case 'pull':
+        return ch.frame % 2 === 1 ? CHARACTER_SITTING_OFFSET_PX : 0; // pull down, let up
+      default:
+        return 0; // stands at the cabinet / punching machine / on the treadmill
+    }
+  }
   if (ch.state === CharacterState.TYPE || ch.state === CharacterState.GAME) {
     return CHARACTER_SITTING_OFFSET_PX;
   }
@@ -511,7 +523,18 @@ export function getCharacterSprite(ch: Character, sprites: CharacterSprites): Sp
     case CharacterState.SLEEP:
       return sprites.sleeping[ch.frame % 2];
     case CharacterState.GAME:
-      return sprites.typing[ch.dir][ch.frame % 2];
+      switch (ch.restSpot?.activity) {
+        case 'run':
+          return sprites.walk[ch.dir][ch.frame % 4];
+        case 'punch':
+          return ch.frame % 2 === 0
+            ? sprites.typing[ch.dir][ch.frame / 2]
+            : sprites.walk[ch.dir][1];
+        case 'pull':
+          return ch.frame % 2 === 1 ? sprites.typing[ch.dir][0] : sprites.walk[ch.dir][1];
+        default:
+          return sprites.typing[ch.dir][ch.frame % 2];
+      }
     case CharacterState.WALK:
       return sprites.walk[ch.dir][ch.frame % 4];
     case CharacterState.EXERCISE:

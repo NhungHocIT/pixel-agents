@@ -65,6 +65,9 @@ export function layoutToFurnitureInstances(furniture: PlacedFurniture[]): Furnit
       }
     }
 
+    // Gamer seats are seen from behind: the low backrest is in front of the player
+    if (item.type.startsWith('GAME_SEAT_')) zY = (item.row + 1) * TILE_SIZE + 1;
+
     // Walk-on pieces (every row is background, e.g. a sports court) lie on
     // the floor: under everyone standing on them
     if ((entry.backgroundTiles ?? 0) >= entry.footprintH) zY = y;

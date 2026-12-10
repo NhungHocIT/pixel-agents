@@ -1,0 +1,69 @@
+{
+  "id": "BIG_SCREEN",
+  "name": "Big Game Screen",
+  "category": "electronics",
+  "type": "group",
+  "groupType": "state",
+  "canPlaceOnWalls": false,
+  "canPlaceOnSurfaces": false,
+  "backgroundTiles": 0,
+  "members": [
+    {
+      "type": "group",
+      "groupType": "animation",
+      "state": "on",
+      "members": [
+        {
+          "type": "asset",
+          "id": "BIG_SCREEN_ON_1",
+          "file": "BIG_SCREEN_ON_1.png",
+          "width": 64,
+          "height": 48,
+          "footprintW": 4,
+          "footprintH": 2,
+          "frame": 0
+        },
+        {
+          "type": "asset",
+          "id": "BIG_SCREEN_ON_2",
+          "file": "BIG_SCREEN_ON_2.png",
+          "width": 64,
+          "height": 48,
+          "footprintW": 4,
+          "footprintH": 2,
+          "frame": 1
+        },
+        {
+          "type": "asset",
+          "id": "BIG_SCREEN_ON_3",
+          "file": "BIG_SCREEN_ON_3.png",
+          "width": 64,
+          "height": 48,
+          "footprintW": 4,
+          "footprintH": 2,
+          "frame": 2
+        },
+        {
+          "type": "asset",
+          "id": "BIG_SCREEN_ON_4",
+          "file": "BIG_SCREEN_ON_4.png",
+          "width": 64,
+          "height": 48,
+          "footprintW": 4,
+          "footprintH": 2,
+          "frame": 3
+        }
+      ]
+    },
+    {
+      "type": "asset",
+      "id": "BIG_SCREEN_OFF",
+      "file": "BIG_SCREEN_OFF.png",
+      "width": 64,
+      "height": 48,
+      "footprintW": 4,
+      "footprintH": 2,
+      "state": "off"
+    }
+  ]
+}

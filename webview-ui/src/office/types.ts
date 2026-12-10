@@ -46,6 +46,9 @@ export interface RestSpot {
   bed?: string;
   /** Game spots in front of an arcade cabinet: played standing, not a PC. */
   arcade?: boolean;
+  /** What is played at a non-PC game spot: a console game on the big screen
+   *  (seated on a gamer seat), the punching machine, the treadmill, the lat pulldown. */
+  activity?: 'console' | 'punch' | 'run' | 'pull';
   /** The boss's own gaming PC (BOSS_CHAIR): TNhunn's alone. */
   boss?: boolean;
 }

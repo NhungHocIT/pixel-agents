@@ -1,0 +1,69 @@
+{
+  "id": "TREADMILL",
+  "name": "Treadmill",
+  "category": "misc",
+  "type": "group",
+  "groupType": "state",
+  "canPlaceOnWalls": false,
+  "canPlaceOnSurfaces": false,
+  "backgroundTiles": 0,
+  "members": [
+    {
+      "type": "group",
+      "groupType": "animation",
+      "state": "on",
+      "members": [
+        {
+          "type": "asset",
+          "id": "TREADMILL_ON_1",
+          "file": "TREADMILL_ON_1.png",
+          "width": 16,
+          "height": 32,
+          "footprintW": 1,
+          "footprintH": 1,
+          "frame": 0
+        },
+        {
+          "type": "asset",
+          "id": "TREADMILL_ON_2",
+          "file": "TREADMILL_ON_2.png",
+          "width": 16,
+          "height": 32,
+          "footprintW": 1,
+          "footprintH": 1,
+          "frame": 1
+        },
+        {
+          "type": "asset",
+          "id": "TREADMILL_ON_3",
+          "file": "TREADMILL_ON_3.png",
+          "width": 16,
+          "height": 32,
+          "footprintW": 1,
+          "footprintH": 1,
+          "frame": 2
+        },
+        {
+          "type": "asset",
+          "id": "TREADMILL_ON_4",
+          "file": "TREADMILL_ON_4.png",
+          "width": 16,
+          "height": 32,
+          "footprintW": 1,
+          "footprintH": 1,
+          "frame": 3
+        }
+      ]
+    },
+    {
+      "type": "asset",
+      "id": "TREADMILL_OFF",
+      "file": "TREADMILL_OFF.png",
+      "width": 16,
+      "height": 32,
+      "footprintW": 1,
+      "footprintH": 1,
+      "state": "off"
+    }
+  ]
+}

@@ -37,6 +37,7 @@ import {
   PET_HIT_HALF_WIDTH,
   PET_HIT_HEIGHT,
   PICKLEBALL_COURT_FURNITURE_TYPE,
+  PLAY_SPOT_FURNITURE,
   SOFA_FURNITURE_PREFIX,
   SOFA_GLASS_RETRY_SEC,
   SOFA_SEAT_PREFERENCE,
@@ -931,6 +932,18 @@ export class OfficeState {
         this.restSpots.push({ col: item.col, row: item.row, kind: 'game' });
       } else if (item.type === BOSS_CHAIR_FURNITURE_TYPE) {
         this.restSpots.push({ col: item.col, row: item.row, kind: 'game', boss: true });
+      } else if (PLAY_SPOT_FURNITURE.some((p) => item.type.startsWith(p.prefix))) {
+        // Game room: console seats, punching machine, treadmill, lat pulldown
+        const play = PLAY_SPOT_FURNITURE.find((p) => item.type.startsWith(p.prefix))!;
+        if (item.type === 'TREADMILL_BELT') continue;
+        const footprintH = getCatalogEntry(item.type)?.footprintH ?? 1;
+        this.restSpots.push({
+          col: item.col,
+          row: item.row + (play.front ? footprintH : (play.dRow ?? 0)),
+          kind: 'game',
+          arcade: true,
+          activity: play.activity,
+        });
       } else if (item.type.startsWith(ARCADE_FURNITURE_PREFIX)) {
         // Arcade cabinets: play standing on the tile in front of the machine
         const footprintH = getCatalogEntry(item.type)?.footprintH ?? 2;

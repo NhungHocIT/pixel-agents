@@ -87,6 +87,20 @@ export function isComputerChairType(type: string): boolean {
 export const WORK_RETURN_MAX_SEC = 4;
 /** Arcade cabinets (ARCADE_RED, ARCADE_BLUE, ...): a standing game spot in front of each */
 export const ARCADE_FURNITURE_PREFIX = 'ARCADE_';
+/** Game-room play spots that are not a PC: furniture type (prefix) → activity.
+ *  `front` spots sit on the tile below the footprint; otherwise the spot is
+ *  `dRow` rows into the item (a beanbag, a treadmill belt). */
+export const PLAY_SPOT_FURNITURE: ReadonlyArray<{
+  prefix: string;
+  activity: 'console' | 'punch' | 'run' | 'pull';
+  front: boolean;
+  dRow?: number;
+}> = [
+  { prefix: 'GAME_SEAT_', activity: 'console', front: false, dRow: 0 },
+  { prefix: 'PUNCH_MACHINE', activity: 'punch', front: true },
+  { prefix: 'TREADMILL', activity: 'run', front: false, dRow: 1 },
+  { prefix: 'LAT_PULLDOWN', activity: 'pull', front: true },
+];
 /** Display name per character palette index, in the order of
  *  ~/.pixel-agents/custom-assets/assets/characters/char_N.png. */
 export const CHARACTER_NAMES: readonly string[] = [
